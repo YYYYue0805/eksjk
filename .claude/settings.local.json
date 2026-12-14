@@ -302,7 +302,11 @@
       "Bash(cygpath -w /tmp/eltm_mapping_utf8.sql)",
       "Bash(mysql -ueksjk -peksjk123 -h127.0.0.1 -N -e \"SELECT COUNT\\(*\\), COUNT\\(DISTINCT CONCAT\\(form_key,'|',field_key\\)\\) FROM eksjk_db.eltm_form_field_mapping;\")",
       "Bash(mysql -ueksjk -peksjk123 -h127.0.0.1 --default-character-set=utf8mb4 --batch --skip-column-names -e \"SELECT CONCAT\\('INSERT INTO eltm_form_field_mapping \\(id,form_key,form_name,field_key,target_scope,target_field,value_type,transform_rule,priority,enabled,remark,create_time,update_time\\) VALUES \\(',id,',',QUOTE\\(form_key\\),',',QUOTE\\(form_name\\),',',QUOTE\\(field_key\\),',',QUOTE\\(target_scope\\),',',QUOTE\\(target_field\\),',',QUOTE\\(value_type\\),',',IFNULL\\(QUOTE\\(transform_rule\\),'NULL'\\),',',priority,',',enabled,',',IFNULL\\(QUOTE\\(remark\\),'NULL'\\),',',IFNULL\\(QUOTE\\(DATE_FORMAT\\(create_time,'%Y-%m-%d %H:%i:%s'\\)\\),'NULL'\\),',',IFNULL\\(QUOTE\\(DATE_FORMAT\\(update_time,'%Y-%m-%d %H:%i:%s'\\)\\),'NULL'\\),'\\) ON DUPLICATE KEY UPDATE form_name=VALUES\\(form_name\\), target_scope=VALUES\\(target_scope\\), target_field=VALUES\\(target_field\\), value_type=VALUES\\(value_type\\), transform_rule=VALUES\\(transform_rule\\), priority=VALUES\\(priority\\), enabled=VALUES\\(enabled\\), remark=VALUES\\(remark\\);'\\) FROM eksjk_db.eltm_form_field_mapping ORDER BY id;\")",
-      "Bash(cygpath -w /tmp/mapping_utf8.sql)"
+      "Bash(cygpath -w /tmp/mapping_utf8.sql)",
+      "Bash(grep -nE '@\\(Get|Post|Put|Delete|Patch\\)Mapping' __TRACKED_VAR__.java)",
+      "Bash(grep -nB12 -A15 'StpUtil.login' eksjk-service/src/main/java/com/eksjk/service/impl/MiniAppServiceImpl.java)",
+      "Bash(grep -nB5 -A30 'private DoctorAppLoginVO doLogin' eksjk-service/src/main/java/com/eksjk/service/impl/DoctorAppServiceImpl.java)",
+      "Bash(grep -nA30 'mybatis-plus' eksjk-web/src/main/resources/application.yml)"
     ],
     "defaultMode": "auto"
   },
