@@ -92,7 +92,7 @@
           <el-descriptions-item label="FT4(ng/dL)">{{ currentDetail.ft4 }}<br><small>{{ currentDetail.ft4CheckDate }}</small></el-descriptions-item>
           <el-descriptions-item label="TPOAb(IU/mL)">{{ currentDetail.tpoab }}<br><small>{{ currentDetail.tpoabCheckDate }}</small></el-descriptions-item>
           <el-descriptions-item label="TgAb(IU/mL)">{{ currentDetail.tgab }}<br><small>{{ currentDetail.tgabCheckDate }}</small></el-descriptions-item>
-          <el-descriptions-item label="甲功评估">{{ currentDetail.thyroidFunction }}</el-descriptions-item>
+          <el-descriptions-item label="甲功评估">{{ decodeDisplay(currentDetail.thyroidFunction) }}</el-descriptions-item>
         </el-descriptions>
         <!-- 肾上腺激素 -->
         <h4 style="margin: 16px 0 8px">肾上腺激素</h4>
@@ -130,13 +130,25 @@
           <el-descriptions-item label="血常规">{{ decodeDisplay(currentDetail.bloodRoutine) }}</el-descriptions-item>
           <el-descriptions-item label="尿常规">{{ decodeDisplay(currentDetail.urineRoutine) }}</el-descriptions-item>
           <el-descriptions-item label="乙肝三系">{{ currentDetail.hepatitisB }}</el-descriptions-item>
+          <el-descriptions-item label="肝肾糖电解质">{{ decodeDisplay(currentDetail.livKidLip) }}</el-descriptions-item>
+          <el-descriptions-item label="甲状腺功能">{{ decodeDisplay(currentDetail.thyroidFunction) }}</el-descriptions-item>
         </el-descriptions>
+        <div class="lab-detail-actions">
+          <el-button size="small" :disabled="false" @click="openLabPanel('BLOOD')">血常规详情</el-button>
+          <el-button size="small" :disabled="false" @click="openLabPanel('URINE')">尿常规详情</el-button>
+          <el-button size="small" :disabled="false" @click="openLabPanel('LIVER')">肝肾糖电解质详情</el-button>
+          <el-button size="small" :disabled="false" @click="openLabPanel('THYROID')">甲状腺功能详情</el-button>
+          <el-button size="small" :disabled="false" @click="openLabPanel('HEPB')">乙肝三系详情</el-button>
+        </div>
         <div v-if="formatTreatment(currentDetail.diaTreaPlan)" style="margin-top: 16px">
           <h4>诊疗方案</h4>
           <p>{{ formatTreatment(currentDetail.diaTreaPlan) }}</p>
         </div>
       </div>
     </el-drawer>
+
+    <LabPanelDetailDialog v-model="labDialogVisible" :panel-code="activeLabPanel"
+                          :patient-id="patientId" :followup-id="currentDetail?.id || ''" readonly />
   </div>
 </template>
 
@@ -144,6 +156,7 @@
 import { ref, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
 import { getFollowUpList, getFollowUpDetail, deleteFollowUp } from '@/api/followup'
+import LabPanelDetailDialog from '@/views/case/components/LabPanelDetailDialog.vue'
 import * as echarts from 'echarts'
 
 const props = defineProps({
@@ -159,6 +172,15 @@ const currentDetail = ref(null)
 const chartType = ref('height')
 const chartRef = ref(null)
 let chartInstance = null
+
+// 组合项目明细弹窗（只读）
+const labDialogVisible = ref(false)
+const activeLabPanel = ref('')
+
+function openLabPanel(panelCode) {
+  activeLabPanel.value = panelCode
+  labDialogVisible.value = true
+}
 
 onMounted(() => {
   if (props.patientId) loadList()
@@ -344,8 +366,10 @@ function parseField(raw) {
 
 function decodeDisplay(raw) {
   if (!raw) return ''
+  // 兼容旧纯文本数据：按异常描述展示
+  if (raw.indexOf('|') === -1) return '异常：' + raw
   const parsed = parseField(raw)
-  const labels = { '0': '未查', '1': '正常', '2': '异常' }
+  const labels = { '0': '正常', '1': '正常', '2': '异常' }
   const base = labels[parsed.result]
   if (base === undefined) return raw
   return parsed.result === '2' && parsed.description ? base + '：' + parsed.description : base
@@ -406,5 +430,11 @@ defineExpose({ refresh })
 }
 .followup-extra label {
   font-weight: 500;
+}
+.lab-detail-actions {
+  margin-top: 8px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 </style>

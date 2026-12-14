@@ -313,6 +313,107 @@
       </el-col>
     </el-row>
 
+    <!-- 常规实验室检查 -->
+    <div class="section-title">常规实验室检查</div>
+    <el-row :gutter="16">
+      <el-col :span="12">
+        <el-form-item label="血常规">
+          <el-radio-group v-model="bloodState.result" :disabled="disabled" @change="syncRoutineState">
+            <el-radio value="1">正常</el-radio>
+            <el-radio value="2">异常</el-radio>
+          </el-radio-group>
+          <el-button link type="primary" size="small" style="margin-left: 12px" :disabled="false" @click="openLabPanel('BLOOD')">查看详情</el-button>
+        </el-form-item>
+      </el-col>
+      <el-col :span="12">
+        <el-form-item label="尿常规">
+          <el-radio-group v-model="urineState.result" :disabled="disabled" @change="syncRoutineState">
+            <el-radio value="1">正常</el-radio>
+            <el-radio value="2">异常</el-radio>
+          </el-radio-group>
+          <el-button link type="primary" size="small" style="margin-left: 12px" :disabled="false" @click="openLabPanel('URINE')">查看详情</el-button>
+        </el-form-item>
+      </el-col>
+    </el-row>
+    <el-row v-if="bloodState.result === '2'" :gutter="16">
+      <el-col :span="24">
+        <el-form-item label="血常规异常">
+          <el-input v-model="bloodState.description" type="textarea" :rows="2" :disabled="disabled" placeholder="请输入血常规异常描述" @input="syncRoutineState" />
+        </el-form-item>
+      </el-col>
+    </el-row>
+    <el-row v-if="urineState.result === '2'" :gutter="16">
+      <el-col :span="24">
+        <el-form-item label="尿常规异常">
+          <el-input v-model="urineState.description" type="textarea" :rows="2" :disabled="disabled" placeholder="请输入尿常规异常描述" @input="syncRoutineState" />
+        </el-form-item>
+      </el-col>
+    </el-row>
+    <el-row :gutter="16">
+      <el-col :span="12">
+        <el-form-item label="乙肝三系">
+          <el-radio-group v-model="hepatitisBState.result" :disabled="disabled" @change="syncHepatitisB">
+            <el-radio value="1">正常</el-radio>
+            <el-radio value="2">异常</el-radio>
+          </el-radio-group>
+          <el-button link type="primary" size="small" style="margin-left: 12px" :disabled="false" @click="openLabPanel('HEPB')">查看详情</el-button>
+        </el-form-item>
+      </el-col>
+    </el-row>
+    <el-row v-if="hepatitisBState.result === '2'" :gutter="16">
+      <el-col :span="12">
+        <el-form-item label="乙肝三系异常">
+          <el-select v-model="hepatitisBState.subtype" :disabled="disabled" placeholder="请选择" @change="syncHepatitisB">
+            <el-option label="小三阳" value="小三阳" />
+            <el-option label="大三阳" value="大三阳" />
+            <el-option label="其他" value="其他" />
+          </el-select>
+        </el-form-item>
+      </el-col>
+      <el-col v-if="hepatitisBState.subtype === '其他'" :span="12">
+        <el-form-item label="异常说明">
+          <el-input v-model="hepatitisBState.description" :disabled="disabled" maxlength="20"
+                    placeholder="请输入异常说明" @input="syncHepatitisB" />
+        </el-form-item>
+      </el-col>
+    </el-row>
+    <el-row :gutter="16">
+      <el-col :span="12">
+        <el-form-item label="肝肾糖电解质">
+          <el-radio-group v-model="liverKidneyState.result" :disabled="disabled" @change="syncLiverKidneyState">
+            <el-radio value="1">正常</el-radio>
+            <el-radio value="2">异常</el-radio>
+          </el-radio-group>
+          <el-button link type="primary" size="small" style="margin-left: 12px" :disabled="false" @click="openLabPanel('LIVER')">查看详情</el-button>
+        </el-form-item>
+      </el-col>
+    </el-row>
+    <el-row v-if="liverKidneyState.result === '2'" :gutter="16">
+      <el-col :span="24">
+        <el-form-item label="肝肾糖电解质异常">
+          <el-input v-model="liverKidneyState.description" type="textarea" :rows="2" :disabled="disabled" placeholder="请输入肝肾糖电解质异常描述（支持OCR识别文本粘贴）" @input="syncLiverKidneyState" />
+        </el-form-item>
+      </el-col>
+    </el-row>
+    <el-row :gutter="16">
+      <el-col :span="12">
+        <el-form-item label="甲状腺功能">
+          <el-radio-group v-model="thyroidFunctionState.result" :disabled="disabled" @change="syncThyroidFunctionState">
+            <el-radio value="1">正常</el-radio>
+            <el-radio value="2">异常</el-radio>
+          </el-radio-group>
+          <el-button link type="primary" size="small" style="margin-left: 12px" :disabled="false" @click="openLabPanel('THYROID')">查看详情</el-button>
+        </el-form-item>
+      </el-col>
+    </el-row>
+    <el-row v-if="thyroidFunctionState.result === '2'" :gutter="16">
+      <el-col :span="24">
+        <el-form-item label="甲状腺功能异常">
+          <el-input v-model="thyroidFunctionState.description" type="textarea" :rows="2" :disabled="disabled" placeholder="请输入甲状腺功能异常描述" @input="syncThyroidFunctionState" />
+        </el-form-item>
+      </el-col>
+    </el-row>
+
     <!-- 影像检查 -->
     <div class="section-title">影像检查</div>
 
@@ -328,7 +429,6 @@
         <el-col :span="24">
           <el-form-item label="左侧甲状腺">
             <el-radio-group v-model="thyroidUltDetail.leftResult" :disabled="disabled" @change="syncThyroidUltDetail">
-              <el-radio value="0">未查</el-radio>
               <el-radio value="1">正常</el-radio>
               <el-radio value="2">异常</el-radio>
             </el-radio-group>
@@ -376,7 +476,6 @@
         <el-col :span="24">
           <el-form-item label="右侧甲状腺">
             <el-radio-group v-model="thyroidUltDetail.rightResult" :disabled="disabled" @change="syncThyroidUltDetail">
-              <el-radio value="0">未查</el-radio>
               <el-radio value="1">正常</el-radio>
               <el-radio value="2">异常</el-radio>
             </el-radio-group>
@@ -528,7 +627,6 @@
       <el-col :span="24">
         <el-form-item label="卵巢囊肿">
           <el-radio-group v-model="imagingState.ovarianCyst.result" :disabled="disabled" @change="syncImagingToData('ovarianCyst')">
-            <el-radio value="0">未查</el-radio>
             <el-radio value="1">正常</el-radio>
             <el-radio value="2">异常</el-radio>
           </el-radio-group>
@@ -543,7 +641,6 @@
         <el-col :span="24">
           <el-form-item label="垂体MRI">
             <el-radio-group v-model="imagingState.pituitaryMri.result" :disabled="disabled" @change="syncImagingToData('pituitaryMri')">
-              <el-radio value="0">未查</el-radio>
               <el-radio value="1">正常</el-radio>
               <el-radio value="2">异常</el-radio>
             </el-radio-group>
@@ -563,7 +660,6 @@
       <el-col :span="24">
         <el-form-item label="骨密度">
           <el-radio-group v-model="imagingState.bonMinDen.result" :disabled="disabled" @change="syncImagingToData('bonMinDen')">
-            <el-radio value="0">未查</el-radio>
             <el-radio value="1">正常</el-radio>
             <el-radio value="2">异常</el-radio>
           </el-radio-group>
@@ -577,100 +673,6 @@
       </el-col>
     </el-row>
 
-    <!-- 常规实验室检查 -->
-    <div class="section-title">常规实验室检查</div>
-    <el-row :gutter="16">
-      <el-col :span="12">
-        <el-form-item label="血常规">
-          <el-radio-group v-model="bloodState.result" :disabled="disabled" @change="syncRoutineState">
-            <el-radio value="0">未查</el-radio>
-            <el-radio value="1">正常</el-radio>
-            <el-radio value="2">异常</el-radio>
-          </el-radio-group>
-        </el-form-item>
-      </el-col>
-      <el-col :span="12">
-        <el-form-item label="尿常规">
-          <el-radio-group v-model="urineState.result" :disabled="disabled" @change="syncRoutineState">
-            <el-radio value="0">未查</el-radio>
-            <el-radio value="1">正常</el-radio>
-            <el-radio value="2">异常</el-radio>
-          </el-radio-group>
-        </el-form-item>
-      </el-col>
-    </el-row>
-    <el-row v-if="bloodState.result === '2'" :gutter="16">
-      <el-col :span="24">
-        <el-form-item label="血常规异常">
-          <el-input v-model="bloodState.description" type="textarea" :rows="2" :disabled="disabled" placeholder="请输入血常规异常描述" @input="syncRoutineState" />
-        </el-form-item>
-      </el-col>
-    </el-row>
-    <el-row v-if="urineState.result === '2'" :gutter="16">
-      <el-col :span="24">
-        <el-form-item label="尿常规异常">
-          <el-input v-model="urineState.description" type="textarea" :rows="2" :disabled="disabled" placeholder="请输入尿常规异常描述" @input="syncRoutineState" />
-        </el-form-item>
-      </el-col>
-    </el-row>
-    <el-row :gutter="16">
-      <el-col :span="12">
-        <el-form-item label="乙肝三系">
-          <el-radio-group v-model="hepatitisBState.result" :disabled="disabled" @change="syncHepatitisB">
-            <el-radio value="0">未查</el-radio>
-            <el-radio value="1">正常</el-radio>
-            <el-radio value="2">异常</el-radio>
-          </el-radio-group>
-        </el-form-item>
-      </el-col>
-    </el-row>
-    <el-row v-if="hepatitisBState.result === '2'" :gutter="16">
-      <el-col :span="12">
-        <el-form-item label="乙肝三系异常">
-          <el-select v-model="hepatitisBState.subtype" :disabled="disabled" placeholder="请选择" @change="syncHepatitisB">
-            <el-option label="小三阳" value="小三阳" />
-            <el-option label="大三阳" value="大三阳" />
-            <el-option label="其他" value="其他" />
-          </el-select>
-        </el-form-item>
-      </el-col>
-      <el-col v-if="hepatitisBState.subtype === '其他'" :span="12">
-        <el-form-item label="异常说明">
-          <el-input v-model="hepatitisBState.description" :disabled="disabled" maxlength="20"
-                    placeholder="请输入异常说明" @input="syncHepatitisB" />
-        </el-form-item>
-      </el-col>
-    </el-row>
-    <el-row :gutter="16">
-      <el-col :span="24">
-        <el-form-item label="肝肾糖电解质">
-          <el-input v-model="localData.liverKidneyElectrolyte" type="textarea" :rows="3" :disabled="disabled" placeholder="请输入肝肾糖电解质结果（支持OCR识别文本粘贴）" />
-        </el-form-item>
-      </el-col>
-    </el-row>
-
-    <!-- 甲状腺功能评估 -->
-    <div class="section-sub-title">甲状腺功能评估</div>
-    <el-row :gutter="16">
-      <el-col :span="24">
-        <el-form-item label="甲状腺功能">
-          <el-radio-group v-model="thyroidFunctionState.result" :disabled="disabled" @change="syncThyroidFunction">
-            <el-radio value="0">未查</el-radio>
-            <el-radio value="1">正常</el-radio>
-            <el-radio value="2">异常</el-radio>
-          </el-radio-group>
-        </el-form-item>
-      </el-col>
-    </el-row>
-    <el-row v-if="thyroidFunctionState.result === '2'" :gutter="16">
-      <el-col :span="24">
-        <el-form-item label="异常描述">
-          <el-input v-model="thyroidFunctionState.description" type="textarea" :rows="3"
-            :disabled="disabled" placeholder="请输入甲状腺功能异常具体情况" @input="syncThyroidFunction" />
-        </el-form-item>
-      </el-col>
-    </el-row>
-
     <!-- ==================== MAS 专属影像 ==================== -->
     <template v-if="isMas">
       <div class="section-sub-title">MAS 专项影像</div>
@@ -679,7 +681,6 @@
         <el-col :span="24">
           <el-form-item label="肾上腺B超">
             <el-radio-group v-model="imagingState.adrenalUlt.result" :disabled="disabled" @change="syncImagingToData('adrenalUlt')">
-              <el-radio value="0">未查</el-radio>
               <el-radio value="1">正常</el-radio>
               <el-radio value="2">异常</el-radio>
             </el-radio-group>
@@ -694,7 +695,6 @@
         <el-col :span="24">
           <el-form-item label="肾脏B超">
             <el-radio-group v-model="imagingState.renalUlt.result" :disabled="disabled" @change="syncImagingToData('renalUlt')">
-              <el-radio value="0">未查</el-radio>
               <el-radio value="1">正常</el-radio>
               <el-radio value="2">异常</el-radio>
             </el-radio-group>
@@ -709,7 +709,6 @@
         <el-col :span="24">
           <el-form-item label="骨骼X线">
             <el-radio-group v-model="imagingState.boneXRay.result" :disabled="disabled" @change="syncImagingToData('boneXRay')">
-              <el-radio value="0">未查</el-radio>
               <el-radio value="1">正常</el-radio>
               <el-radio value="2">异常</el-radio>
             </el-radio-group>
@@ -724,7 +723,6 @@
         <el-col :span="24">
           <el-form-item label="心脏B超">
             <el-radio-group v-model="imagingState.cardiacUlt.result" :disabled="disabled" @change="syncImagingToData('cardiacUlt')">
-              <el-radio value="0">未查</el-radio>
               <el-radio value="1">正常</el-radio>
               <el-radio value="2">异常</el-radio>
             </el-radio-group>
@@ -739,7 +737,6 @@
         <el-col :span="8">
           <el-form-item label="MR部位">
             <el-select v-model="imagingState.mrPart.raw" :disabled="disabled" placeholder="请选择" @change="syncImagingToData('mrPart')">
-              <el-option label="未查" value="" />
               <el-option label="头颅" value="头颅" />
               <el-option label="脊柱" value="脊柱" />
               <el-option label="四肢" value="四肢" />
@@ -750,7 +747,6 @@
         <el-col :span="24">
           <el-form-item label="MR结果">
             <el-radio-group v-model="imagingState.mrResult.result" :disabled="disabled" @change="syncImagingToData('mrResult')">
-              <el-radio value="0">未查</el-radio>
               <el-radio value="1">正常</el-radio>
               <el-radio value="2">异常</el-radio>
             </el-radio-group>
@@ -765,7 +761,6 @@
         <el-col :span="8">
           <el-form-item label="CT部位">
             <el-select v-model="imagingState.ctPart.raw" :disabled="disabled" placeholder="请选择" @change="syncImagingToData('ctPart')">
-              <el-option label="未查" value="" />
               <el-option label="头颅" value="头颅" />
               <el-option label="脊柱" value="脊柱" />
               <el-option label="四肢" value="四肢" />
@@ -776,7 +771,6 @@
         <el-col :span="24">
           <el-form-item label="CT结果">
             <el-radio-group v-model="imagingState.ctResult.result" :disabled="disabled" @change="syncImagingToData('ctResult')">
-              <el-radio value="0">未查</el-radio>
               <el-radio value="1">正常</el-radio>
               <el-radio value="2">异常</el-radio>
             </el-radio-group>
@@ -826,12 +820,16 @@
       <div class="imaging-block__title">其他</div>
       <FileUpload :patient-id="patientId" category="image" :disabled="disabled" />
     </div>
+
+    <LabPanelDetailDialog v-model="labDialogVisible" :panel-code="activeLabPanel"
+                          :patient-id="patientId" :readonly="disabled" />
   </div>
 </template>
 
 <script setup>
-import { reactive, computed, watch } from 'vue'
+import { ref, reactive, computed, watch } from 'vue'
 import FileUpload from '@/views/case/components/FileUpload.vue'
+import LabPanelDetailDialog from '@/views/case/components/LabPanelDetailDialog.vue'
 
 const props = defineProps({
   modelValue: { type: Object, default: () => ({}) },
@@ -866,38 +864,38 @@ const showThyroidUlt = computed(() => ['cpp', 'fss', 'sga', 'sss', 'mas', 'eltm'
 const showBonMinDen = computed(() => ['fss', 'sga', 'sss'].includes(props.diseaseType))
 const showOvarianCyst = computed(() => ['cpp', 'fss', 'sga', 'sss'].includes(props.diseaseType))
 
-// 编码/解码：合并存储 "状态|描述"
+// 编码/解码：合并存储 "状态|描述"；历史“未查(0)”统一按“正常(1)”处理
 function parseField(raw) {
-  if (!raw) return { result: '0', description: '' }
+  if (!raw) return { result: '1', description: '' }
   const idx = raw.indexOf('|')
-  if (idx === -1) return { result: '0', description: raw } // 兼容旧纯文本数据
+  if (idx === -1) return { result: '1', description: raw } // 兼容旧纯文本数据
+  const r = raw.substring(0, idx) || '1'
   return {
-    result: raw.substring(0, idx) || '0',
+    result: r === '0' ? '1' : r,
     description: raw.substring(idx + 1)
   }
 }
 function encodeField(result, desc) {
-  if (!result || result === '0') return '0|'
-  if (result === '1') return '1|'
-  return `2|${desc || ''}`
+  if (result === '2') return `2|${desc || ''}`
+  return '1|'
 }
 
-// 影像检查状态（result + description 分离）
+// 影像检查状态（result + description 分离，默认正常）
 function makeImagingState() {
   return {
-    gonBUlt: { result: '0', description: '' },
-    ovarianCyst: { result: '0', description: '' },
-    pituitaryMri: { result: '0', description: '' },
-    thyroidUlt: { result: '0', description: '' },
-    bonMinDen: { result: '0', description: '' },
-    adrenalUlt: { result: '0', description: '' },
-    renalUlt: { result: '0', description: '' },
-    boneXRay: { result: '0', description: '' },
-    cardiacUlt: { result: '0', description: '' },
+    gonBUlt: { result: '1', description: '' },
+    ovarianCyst: { result: '1', description: '' },
+    pituitaryMri: { result: '1', description: '' },
+    thyroidUlt: { result: '1', description: '' },
+    bonMinDen: { result: '1', description: '' },
+    adrenalUlt: { result: '1', description: '' },
+    renalUlt: { result: '1', description: '' },
+    boneXRay: { result: '1', description: '' },
+    cardiacUlt: { result: '1', description: '' },
     mrPart: { raw: '' },
-    mrResult: { result: '0', description: '' },
+    mrResult: { result: '1', description: '' },
     ctPart: { raw: '' },
-    ctResult: { result: '0', description: '' }
+    ctResult: { result: '1', description: '' }
   }
 }
 const imagingState = reactive(makeImagingState())
@@ -918,32 +916,78 @@ const gonBUltDetail = reactive({
   leftTestisLength: '', leftTestisWidth: '', leftTestisHeight: '', leftTestisLongDiameter: ''
 })
 
-// 血常规/尿常规状态
-const bloodState = reactive({ result: '0', description: '' })
-const urineState = reactive({ result: '0', description: '' })
+// 血常规/尿常规状态（默认正常）
+const bloodState = reactive({ result: '1', description: '' })
+const urineState = reactive({ result: '1', description: '' })
 
-// 甲状腺功能评估状态
-const thyroidFunctionState = reactive({ result: '0', description: '' })
+// 肝肾糖电解质状态（默认正常）
+const liverKidneyState = reactive({ result: '1', description: '' })
+
+function syncLiverKidneyState() {
+  localData.liverKidneyElectrolyte = encodeField(liverKidneyState.result, liverKidneyState.description)
+}
+
+// 兼容旧纯文本数据：非空且无分隔符时按“异常+描述”保留
+function parseLiverKidney(raw) {
+  if (!raw) return { result: '1', description: '' }
+  if (raw.indexOf('|') === -1) return { result: '2', description: raw }
+  return parseField(raw)
+}
+
+function loadLiverKidneyState() {
+  const l = parseLiverKidney(localData.liverKidneyElectrolyte)
+  liverKidneyState.result = l.result
+  liverKidneyState.description = l.description
+}
+
+// 甲状腺功能状态（默认正常，复用 thyroidFunction 字段）
+const thyroidFunctionState = reactive({ result: '1', description: '' })
+
+function syncThyroidFunctionState() {
+  localData.thyroidFunction = encodeField(thyroidFunctionState.result, thyroidFunctionState.description)
+}
+
+function parseThyroidFunction(raw) {
+  if (!raw) return { result: '1', description: '' }
+  if (raw.indexOf('|') === -1) return { result: '2', description: raw }
+  return parseField(raw)
+}
+
+function loadThyroidFunctionState() {
+  const t = parseThyroidFunction(localData.thyroidFunction)
+  thyroidFunctionState.result = t.result
+  thyroidFunctionState.description = t.description
+}
+
+// 组合项目明细弹窗
+const labDialogVisible = ref(false)
+const activeLabPanel = ref('')
+
+function openLabPanel(panelCode) {
+  activeLabPanel.value = panelCode
+  labDialogVisible.value = true
+}
 
 // 乙肝三系状态（兼容旧值：阴性/HBSAb阳性/小三阳/大三阳）
-const hepatitisBState = reactive({ result: '0', subtype: '', description: '' })
+const hepatitisBState = reactive({ result: '1', subtype: '', description: '' })
 
 function syncHepatitisB() {
-  if (hepatitisBState.result === '0') {
-    localData.hepatitisB = '未查'
-  } else if (hepatitisBState.result === '1') {
-    localData.hepatitisB = '阴性'
-  } else if (hepatitisBState.subtype === '其他') {
-    localData.hepatitisB = hepatitisBState.description
-      ? '其他：' + hepatitisBState.description
-      : '其他'
+  if (hepatitisBState.result === '2') {
+    if (hepatitisBState.subtype === '其他') {
+      localData.hepatitisB = hepatitisBState.description
+        ? '其他：' + hepatitisBState.description
+        : '其他'
+    } else {
+      localData.hepatitisB = hepatitisBState.subtype || '异常'
+    }
   } else {
-    localData.hepatitisB = hepatitisBState.subtype || '异常'
+    // 正常（含历史“未查”）统一存为阴性
+    localData.hepatitisB = '阴性'
   }
 }
 
 function parseHepatitisB(raw) {
-  if (!raw || raw === '未查') return { result: '0', subtype: '', description: '' }
+  if (!raw || raw === '未查') return { result: '1', subtype: '', description: '' }
   if (raw === '阴性' || raw === 'HBSAb阳性' || raw === '正常') return { result: '1', subtype: '', description: '' }
   if (raw === '小三阳' || raw === '大三阳') return { result: '2', subtype: raw, description: '' }
   if (raw === '异常') return { result: '2', subtype: '', description: '' }
@@ -973,24 +1017,14 @@ function loadRoutineState() {
   urineState.description = u.description
 }
 
-function syncThyroidFunction() {
-  localData.thyroidFunction = encodeField(thyroidFunctionState.result, thyroidFunctionState.description)
-}
-
-function loadThyroidFunctionState() {
-  const t = parseField(localData.thyroidFunction)
-  thyroidFunctionState.result = t.result || '0'
-  thyroidFunctionState.description = t.description
-}
-
-// 甲状腺B超左右侧细节（CPP）
+// 甲状腺B超左右侧细节（CPP，默认正常）
 const thyroidUltDetail = reactive({
-  leftResult: '0',
+  leftResult: '1',
   leftNoduleGrade: '',
   leftSize: '',
   leftDiffuseLesion: '',
   leftOther: '',
-  rightResult: '0',
+  rightResult: '1',
   rightNoduleGrade: '',
   rightSize: '',
   rightDiffuseLesion: '',
@@ -1113,11 +1147,11 @@ const localData = reactive({
   ft4: '', ft4CheckDate: '',
   tpoab: '', tpoabCheckDate: '',
   tgab: '', tgabCheckDate: '',
-  gonBUlt: '', pituitaryMri: '', thyroidUlt: '', bonMinDen: '',
+  gonBUlt: '1|', pituitaryMri: '1|', thyroidUlt: '1|', bonMinDen: '1|',
   gonBUltDetail: '',
   thyroidUltDetail: '',
-  thyroidFunction: '',
-  bloodRoutine: '0|', urineRoutine: '0|', hepatitisB: '', liverKidneyElectrolyte: '',
+  thyroidFunction: '1|',
+  bloodRoutine: '1|', urineRoutine: '1|', hepatitisB: '阴性', liverKidneyElectrolyte: '1|',
   ecgNote: '', ecgCheckDate: ''
 })
 
@@ -1128,10 +1162,26 @@ watch(() => props.modelValue, (val) => {
         localData[key] = val[key]
       }
     })
+    // 主表状态字段：历史“未查(0)/空”按“正常(1)”归一化
+    ;['gonBUlt', 'pituitaryMri', 'thyroidUlt', 'bonMinDen', 'bloodRoutine', 'urineRoutine'].forEach(field => {
+      const p = parseField(localData[field])
+      localData[field] = encodeField(p.result, p.description)
+    })
     loadImagingFromLocalData()
     loadRoutineState()
-    loadThyroidFunctionState()
     loadHepatitisBState()
+    // 肝肾糖电解质：编码归一化（旧纯文本按异常保留）
+    const liver = parseLiverKidney(localData.liverKidneyElectrolyte)
+    localData.liverKidneyElectrolyte = encodeField(liver.result, liver.description)
+    loadLiverKidneyState()
+    // 甲状腺功能：编码归一化（旧纯文本按异常保留）
+    const thyroid = parseThyroidFunction(localData.thyroidFunction)
+    localData.thyroidFunction = encodeField(thyroid.result, thyroid.description)
+    loadThyroidFunctionState()
+    // 乙肝：非异常（含历史未查）统一归一为“阴性”
+    if (hepatitisBState.result !== '2') {
+      localData.hepatitisB = '阴性'
+    }
     parseGonBUltDetail(val.gonBUltDetail)
     parseThyroidUltDetail(val.thyroidUltDetail)
   }

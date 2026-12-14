@@ -354,7 +354,6 @@
           <el-col :span="24">
             <el-form-item label="卵巢囊肿">
               <el-radio-group v-model="imagingState.ovarianCyst.result" @change="syncImaging('ovarianCyst')">
-                <el-radio value="0">未查</el-radio>
                 <el-radio value="1">正常</el-radio>
                 <el-radio value="2">异常</el-radio>
               </el-radio-group>
@@ -369,7 +368,6 @@
             <el-col :span="24">
               <el-form-item label="垂体MRI">
                 <el-radio-group v-model="imagingState.pituitaryMri.result" @change="syncImaging('pituitaryMri')">
-                  <el-radio value="0">未查</el-radio>
                   <el-radio value="1">正常</el-radio>
                   <el-radio value="2">异常</el-radio>
                 </el-radio-group>
@@ -386,7 +384,6 @@
           <el-col :span="24">
             <el-form-item label="骨密度">
               <el-radio-group v-model="imagingState.bonMinDen.result" @change="syncImaging('bonMinDen')">
-                <el-radio value="0">未查</el-radio>
                 <el-radio value="1">正常</el-radio>
                 <el-radio value="2">异常</el-radio>
               </el-radio-group>
@@ -404,7 +401,7 @@
             <el-col :span="24">
               <el-form-item label="肾上腺B超">
                 <el-radio-group v-model="imagingState.adrenalUlt.result" @change="syncImaging('adrenalUlt')">
-                  <el-radio value="0">未查</el-radio><el-radio value="1">正常</el-radio><el-radio value="2">异常</el-radio>
+                  <el-radio value="1">正常</el-radio><el-radio value="2">异常</el-radio>
                 </el-radio-group>
               </el-form-item>
             </el-col>
@@ -416,7 +413,7 @@
             <el-col :span="24">
               <el-form-item label="肾脏B超">
                 <el-radio-group v-model="imagingState.renalUlt.result" @change="syncImaging('renalUlt')">
-                  <el-radio value="0">未查</el-radio><el-radio value="1">正常</el-radio><el-radio value="2">异常</el-radio>
+                  <el-radio value="1">正常</el-radio><el-radio value="2">异常</el-radio>
                 </el-radio-group>
               </el-form-item>
             </el-col>
@@ -428,7 +425,7 @@
             <el-col :span="24">
               <el-form-item label="骨骼X线">
                 <el-radio-group v-model="imagingState.boneXRay.result" @change="syncImaging('boneXRay')">
-                  <el-radio value="0">未查</el-radio><el-radio value="1">正常</el-radio><el-radio value="2">异常</el-radio>
+                  <el-radio value="1">正常</el-radio><el-radio value="2">异常</el-radio>
                 </el-radio-group>
               </el-form-item>
             </el-col>
@@ -440,7 +437,7 @@
             <el-col :span="24">
               <el-form-item label="心脏B超">
                 <el-radio-group v-model="imagingState.cardiacUlt.result" @change="syncImaging('cardiacUlt')">
-                  <el-radio value="0">未查</el-radio><el-radio value="1">正常</el-radio><el-radio value="2">异常</el-radio>
+                  <el-radio value="1">正常</el-radio><el-radio value="2">异常</el-radio>
                 </el-radio-group>
               </el-form-item>
             </el-col>
@@ -452,7 +449,7 @@
             <el-col :span="8">
               <el-form-item label="MR部位">
                 <el-select v-model="imagingState.mrPart.raw" placeholder="请选择" @change="syncImaging('mrPart')">
-                  <el-option label="未查" value="" /><el-option label="头颅" value="头颅" />
+                  <el-option label="头颅" value="头颅" />
                   <el-option label="脊柱" value="脊柱" /><el-option label="四肢" value="四肢" />
                   <el-option label="其他" value="其他" />
                 </el-select>
@@ -461,7 +458,7 @@
             <el-col :span="24">
               <el-form-item label="MR结果">
                 <el-radio-group v-model="imagingState.mrResult.result" @change="syncImaging('mrResult')">
-                  <el-radio value="0">未查</el-radio><el-radio value="1">正常</el-radio><el-radio value="2">异常</el-radio>
+                  <el-radio value="1">正常</el-radio><el-radio value="2">异常</el-radio>
                 </el-radio-group>
               </el-form-item>
             </el-col>
@@ -473,7 +470,7 @@
             <el-col :span="8">
               <el-form-item label="CT部位">
                 <el-select v-model="imagingState.ctPart.raw" placeholder="请选择" @change="syncImaging('ctPart')">
-                  <el-option label="未查" value="" /><el-option label="头颅" value="头颅" />
+                  <el-option label="头颅" value="头颅" />
                   <el-option label="脊柱" value="脊柱" /><el-option label="四肢" value="四肢" />
                   <el-option label="其他" value="其他" />
                 </el-select>
@@ -482,7 +479,7 @@
             <el-col :span="24">
               <el-form-item label="CT结果">
                 <el-radio-group v-model="imagingState.ctResult.result" @change="syncImaging('ctResult')">
-                  <el-radio value="0">未查</el-radio><el-radio value="1">正常</el-radio><el-radio value="2">异常</el-radio>
+                  <el-radio value="1">正常</el-radio><el-radio value="2">异常</el-radio>
                 </el-radio-group>
               </el-form-item>
             </el-col>
@@ -495,24 +492,27 @@
 
       <!-- 常规实验室检查 -->
       <el-card shadow="never" class="form-section">
-        <template #header><span>常规实验室检查</span></template>
+        <template #header>
+          <span>常规实验室检查</span>
+          <span v-if="!followupId" class="lab-tip">保存随访后可录入检查明细</span>
+        </template>
         <el-row :gutter="16">
           <el-col :span="12">
             <el-form-item label="血常规">
               <el-radio-group v-model="bloodState.result" @change="syncRoutineState">
-                <el-radio value="0">未查</el-radio>
                 <el-radio value="1">正常</el-radio>
                 <el-radio value="2">异常</el-radio>
               </el-radio-group>
+              <el-button link type="primary" size="small" style="margin-left: 12px" :disabled="!followupId" @click="openLabPanel('BLOOD')">查看详情</el-button>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="尿常规">
               <el-radio-group v-model="urineState.result" @change="syncRoutineState">
-                <el-radio value="0">未查</el-radio>
                 <el-radio value="1">正常</el-radio>
                 <el-radio value="2">异常</el-radio>
               </el-radio-group>
+              <el-button link type="primary" size="small" style="margin-left: 12px" :disabled="!followupId" @click="openLabPanel('URINE')">查看详情</el-button>
             </el-form-item>
           </el-col>
         </el-row>
@@ -535,14 +535,40 @@
                 <el-option label="小三阳" value="小三阳" />
                 <el-option label="大三阳" value="大三阳" />
               </el-select>
+              <el-button link type="primary" size="small" style="margin-left: 12px" :disabled="!followupId" @click="openLabPanel('HEPB')">查看详情</el-button>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="16">
-          <el-col :span="24">
+          <el-col :span="12">
             <el-form-item label="肝肾糖电解质">
-              <el-input v-model="formData.liverKidneyElectrolyte" type="textarea" :rows="3" placeholder="请输入肝肾糖电解质结果" />
+              <el-radio-group v-model="liverKidneyState.result" @change="syncLiverKidneyState">
+                <el-radio value="1">正常</el-radio>
+                <el-radio value="2">异常</el-radio>
+              </el-radio-group>
+              <el-button link type="primary" size="small" style="margin-left: 12px" :disabled="!followupId" @click="openLabPanel('LIVER')">查看详情</el-button>
             </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row v-if="liverKidneyState.result === '2'" :gutter="16">
+          <el-col :span="24">
+            <el-form-item label="肝肾糖电解质异常"><el-input v-model="liverKidneyState.description" type="textarea" :rows="2" placeholder="请输入肝肾糖电解质异常描述（支持OCR识别文本粘贴）" @input="syncLiverKidneyState" /></el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="16">
+          <el-col :span="12">
+            <el-form-item label="甲状腺功能">
+              <el-radio-group v-model="thyroidFunctionState.result" @change="syncThyroidFunctionState">
+                <el-radio value="1">正常</el-radio>
+                <el-radio value="2">异常</el-radio>
+              </el-radio-group>
+              <el-button link type="primary" size="small" style="margin-left: 12px" :disabled="!followupId" @click="openLabPanel('THYROID')">查看详情</el-button>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row v-if="thyroidFunctionState.result === '2'" :gutter="16">
+          <el-col :span="24">
+            <el-form-item label="甲状腺功能异常"><el-input v-model="thyroidFunctionState.description" type="textarea" :rows="2" placeholder="请输入甲状腺功能异常描述" @input="syncThyroidFunctionState" /></el-form-item>
           </el-col>
         </el-row>
       </el-card>
@@ -622,6 +648,9 @@
       <el-button @click="handleClose">取消</el-button>
       <el-button type="primary" :loading="saving" @click="handleSave">保存</el-button>
     </template>
+
+    <LabPanelDetailDialog v-model="labDialogVisible" :panel-code="activeLabPanel"
+                          :patient-id="patientId" :followup-id="followupId" />
   </el-drawer>
 </template>
 
@@ -630,6 +659,7 @@ import { ref, reactive, watch, computed } from 'vue'
 import { ElMessage } from 'element-plus'
 import { createFollowUp, updateFollowUp } from '@/api/followup'
 import TreatmentPlanForm from '@/views/case/components/TreatmentPlanForm.vue'
+import LabPanelDetailDialog from '@/views/case/components/LabPanelDetailDialog.vue'
 
 const props = defineProps({
   visible: { type: Boolean, default: false },
@@ -669,35 +699,35 @@ const showThyroidUlt = computed(() => ['cpp', 'fss', 'sga', 'sss', 'mas', 'eltm'
 const showBonMinDen = computed(() => ['fss', 'sga', 'sss'].includes(props.diseaseType))
 const showOvarianCyst = computed(() => ['cpp', 'fss', 'sga', 'sss'].includes(props.diseaseType))
 
-// 编码/解码工具函数（与基线一致）
+// 编码/解码工具函数（与基线一致）；历史“未查(0)”统一按“正常(1)”处理
 function parseField(raw) {
-  if (!raw) return { result: '0', description: '' }
+  if (!raw) return { result: '1', description: '' }
   const idx = raw.indexOf('|')
-  if (idx === -1) return { result: '0', description: raw }
-  return { result: raw.substring(0, idx) || '0', description: raw.substring(idx + 1) }
+  if (idx === -1) return { result: '1', description: raw }
+  const r = raw.substring(0, idx) || '1'
+  return { result: r === '0' ? '1' : r, description: raw.substring(idx + 1) }
 }
 function encodeField(result, desc) {
-  if (!result || result === '0') return '0|'
-  if (result === '1') return '1|'
-  return `2|${desc || ''}`
+  if (result === '2') return `2|${desc || ''}`
+  return '1|'
 }
 
-// 影像检查状态
+// 影像检查状态（默认正常）
 function makeImagingState() {
   return {
-    gonBUlt: { result: '0', description: '' },
-    ovarianCyst: { result: '0', description: '' },
-    pituitaryMri: { result: '0', description: '' },
-    thyroidUlt: { result: '0', description: '' },
-    bonMinDen: { result: '0', description: '' },
-    adrenalUlt: { result: '0', description: '' },
-    renalUlt: { result: '0', description: '' },
-    boneXRay: { result: '0', description: '' },
-    cardiacUlt: { result: '0', description: '' },
+    gonBUlt: { result: '1', description: '' },
+    ovarianCyst: { result: '1', description: '' },
+    pituitaryMri: { result: '1', description: '' },
+    thyroidUlt: { result: '1', description: '' },
+    bonMinDen: { result: '1', description: '' },
+    adrenalUlt: { result: '1', description: '' },
+    renalUlt: { result: '1', description: '' },
+    boneXRay: { result: '1', description: '' },
+    cardiacUlt: { result: '1', description: '' },
     mrPart: { raw: '' },
-    mrResult: { result: '0', description: '' },
+    mrResult: { result: '1', description: '' },
     ctPart: { raw: '' },
-    ctResult: { result: '0', description: '' }
+    ctResult: { result: '1', description: '' }
   }
 }
 const imagingState = reactive(makeImagingState())
@@ -721,9 +751,47 @@ const thyroidUltDetail = reactive({
   rightResult: '1', rightNoduleGrade: '', rightSize: '', rightDiffuseLesion: '', rightOther: ''
 })
 
-// 血常规/尿常规状态
-const bloodState = reactive({ result: '0', description: '' })
-const urineState = reactive({ result: '0', description: '' })
+// 血常规/尿常规状态（默认正常）
+const bloodState = reactive({ result: '1', description: '' })
+const urineState = reactive({ result: '1', description: '' })
+
+// 肝肾糖电解质状态（默认正常）
+const liverKidneyState = reactive({ result: '1', description: '' })
+
+function syncLiverKidneyState() {
+  formData.liverKidneyElectrolyte = encodeField(liverKidneyState.result, liverKidneyState.description)
+}
+
+// 兼容旧纯文本数据：非空且无分隔符时按“异常+描述”保留
+function parseLiverKidney(raw) {
+  if (!raw) return { result: '1', description: '' }
+  if (raw.indexOf('|') === -1) return { result: '2', description: raw }
+  return parseField(raw)
+}
+
+// 甲状腺功能状态（默认正常，复用 thyroidFunction 字段）
+const thyroidFunctionState = reactive({ result: '1', description: '' })
+
+function syncThyroidFunctionState() {
+  formData.thyroidFunction = encodeField(thyroidFunctionState.result, thyroidFunctionState.description)
+}
+
+function parseThyroidFunction(raw) {
+  if (!raw) return { result: '1', description: '' }
+  if (raw.indexOf('|') === -1) return { result: '2', description: raw }
+  return parseField(raw)
+}
+
+// 组合项目明细弹窗（新建随访保存后才有随访ID）
+const labDialogVisible = ref(false)
+const activeLabPanel = ref('')
+const followupId = computed(() => props.editData?.id || '')
+
+function openLabPanel(panelCode) {
+  if (!followupId.value) return
+  activeLabPanel.value = panelCode
+  labDialogVisible.value = true
+}
 
 // sync 方法
 function syncThyroidUltDetail() { formData.thyroidUlt = JSON.stringify({ ...thyroidUltDetail }) }
@@ -759,8 +827,18 @@ function resetImagingLabState() {
     leftResult: '1', leftNoduleGrade: '', leftSize: '', leftDiffuseLesion: '', leftOther: '',
     rightResult: '1', rightNoduleGrade: '', rightSize: '', rightDiffuseLesion: '', rightOther: ''
   })
-  Object.assign(bloodState, { result: '0', description: '' })
-  Object.assign(urineState, { result: '0', description: '' })
+  Object.assign(bloodState, { result: '1', description: '' })
+  Object.assign(urineState, { result: '1', description: '' })
+  Object.assign(liverKidneyState, { result: '1', description: '' })
+  Object.assign(thyroidFunctionState, { result: '1', description: '' })
+  // 新建随访默认正常：同步写回表单字段
+  ;['gonBUlt', 'ovarianCyst', 'pituitaryMri', 'thyroidUlt', 'bonMinDen', 'adrenalUlt', 'renalUlt', 'boneXRay', 'cardiacUlt', 'mrResult', 'ctResult'].forEach(k => {
+    formData[k] = '1|'
+  })
+  formData.bloodRoutine = '1|'
+  formData.urineRoutine = '1|'
+  formData.liverKidneyElectrolyte = '1|'
+  formData.thyroidFunction = '1|'
 }
 
 const formData = reactive({
@@ -780,17 +858,17 @@ const formData = reactive({
   // 生长因子与代谢
   igf1: '', igfbp3: '', fasBloodGlu: '', fasInsulin: '', glyHem: '', glyHemA: '',
   // 甲状腺
-  tsh: '', ft3: '', ft4: '', tpoab: '', tgab: '', thyroidFunction: '',
+  tsh: '', ft3: '', ft4: '', tpoab: '', tgab: '', thyroidFunction: '1|',
   // 肾上腺
   acth: '', cortisol: '', ohp: '', dheas: '', androstenedione: '', afp: '', cea: '',
   // 激发试验
   hcg: '', hcgt: '', hcgdht: '', hcgad: '', lhMax: '', fshMax: '', gh: '',
-  // 常规实验室
-  bloodRoutine: '', urineRoutine: '', hepatitisB: '', liverKidneyElectrolyte: '',
-  // 影像
-  gonBUlt: '', pituitaryMri: '', thyroidUlt: '', gonBUltDetail: '', bonMinDen: '', ovarianCyst: '',
-  // MAS 专项影像
-  adrenalUlt: '', renalUlt: '', boneXRay: '', cardiacUlt: '', mrPart: '', mrResult: '', ctPart: '', ctResult: '',
+  // 常规实验室（默认正常）
+  bloodRoutine: '1|', urineRoutine: '1|', hepatitisB: '', liverKidneyElectrolyte: '1|',
+  // 影像（默认正常）
+  gonBUlt: '1|', pituitaryMri: '1|', thyroidUlt: '1|', gonBUltDetail: '', bonMinDen: '1|', ovarianCyst: '1|',
+  // MAS 专项影像（默认正常）
+  adrenalUlt: '1|', renalUlt: '1|', boneXRay: '1|', cardiacUlt: '1|', mrPart: '', mrResult: '1|', ctPart: '', ctResult: '1|',
   // 检查日期 — 性激素
   lhCheckDate: '', fshCheckDate: '', e2CheckDate: '', tCheckDate: '', prlCheckDate: '',
   dhtCheckDate: '', ftCheckDate: '', shbgCheckDate: '', amhCheckDate: '', inhbCheckDate: '',
@@ -899,6 +977,8 @@ watch(() => props.visible, (val) => {
             imagingState[key].result = parsed.result
             imagingState[key].description = parsed.description
           }
+          // 历史“未查(0)”归一化后写回，保存时覆盖为正常
+          formData[key] = encodeField(parsed.result, parsed.description)
         }
       })
       if (props.editData.mrPart !== undefined) imagingState.mrPart.raw = props.editData.mrPart || ''
@@ -911,11 +991,21 @@ watch(() => props.visible, (val) => {
       if (props.editData.gonBUltDetail) {
         try { Object.assign(gonBUltDetail, JSON.parse(props.editData.gonBUltDetail)) } catch {}
       }
-      // 解析血/尿常规
-      if (props.editData.bloodRoutine) Object.assign(bloodState, parseField(props.editData.bloodRoutine))
-      if (props.editData.urineRoutine) Object.assign(urineState, parseField(props.editData.urineRoutine))
-      // livKidLip 映射到 liverKidneyElectrolyte
-      formData.liverKidneyElectrolyte = props.editData.livKidLip || ''
+      // 解析血/尿常规（历史“未查(0)”归一化为正常）
+      Object.assign(bloodState, parseField(props.editData.bloodRoutine))
+      Object.assign(urineState, parseField(props.editData.urineRoutine))
+      formData.bloodRoutine = encodeField(bloodState.result, bloodState.description)
+      formData.urineRoutine = encodeField(urineState.result, urineState.description)
+      // livKidLip 映射到 liverKidneyElectrolyte（编码格式，兼容旧纯文本按异常保留）
+      const liver = parseLiverKidney(props.editData.livKidLip || '')
+      liverKidneyState.result = liver.result
+      liverKidneyState.description = liver.description
+      formData.liverKidneyElectrolyte = encodeField(liver.result, liver.description)
+      // 甲状腺功能状态（复用 thyroidFunction 字段，兼容旧纯文本）
+      const thyroid = parseThyroidFunction(props.editData.thyroidFunction || '')
+      thyroidFunctionState.result = thyroid.result
+      thyroidFunctionState.description = thyroid.description
+      formData.thyroidFunction = encodeField(thyroid.result, thyroid.description)
     } else {
       resetImagingLabState()
     }
@@ -1030,6 +1120,12 @@ function handleClose() {
   color: #909399;
   margin: 8px 0 4px 0;
   padding-left: 6px;
+}
+
+.lab-tip {
+  margin-left: 10px;
+  font-size: 12px;
+  color: #e6a23c;
 }
 
 .gonbult-line {
