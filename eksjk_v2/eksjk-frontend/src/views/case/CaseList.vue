@@ -45,6 +45,18 @@
           <el-option label="女" value="2" />
         </el-select>
       </el-form-item>
+      <el-form-item label="身高(cm)">
+        <el-input v-model="queryForm.minHeight" placeholder="最小" clearable
+                  style="width: 45%" @keyup.enter="handleSearch" />
+        <el-input v-model="queryForm.maxHeight" placeholder="最大" clearable
+                  style="width: 45%; margin-left: 4%" @keyup.enter="handleSearch" />
+      </el-form-item>
+      <el-form-item label="年龄(岁)">
+        <el-input v-model="queryForm.minAge" placeholder="最小" clearable
+                  style="width: 45%" @keyup.enter="handleSearch" />
+        <el-input v-model="queryForm.maxAge" placeholder="最大" clearable
+                  style="width: 45%; margin-left: 4%" @keyup.enter="handleSearch" />
+      </el-form-item>
       <template #collapse>
         <el-form-item label="病历号">
           <el-input v-model="queryForm.medrecNum" placeholder="请输入病历号" clearable />
@@ -166,6 +178,10 @@ const queryForm = reactive({
   name: '',
   sex: '',
   medrecNum: '',
+  minHeight: '',
+  maxHeight: '',
+  minAge: '',
+  maxAge: '',
   startTime: '',
   endTime: '',
   pageNum: 1,
@@ -227,6 +243,10 @@ function handleReset() {
   queryForm.name = ''
   queryForm.sex = ''
   queryForm.medrecNum = ''
+  queryForm.minHeight = ''
+  queryForm.maxHeight = ''
+  queryForm.minAge = ''
+  queryForm.maxAge = ''
   queryForm.startTime = ''
   queryForm.endTime = ''
   dateRange.value = null

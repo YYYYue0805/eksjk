@@ -83,10 +83,11 @@ public class DashboardServiceImpl implements DashboardService {
                 new LambdaQueryWrapper<GhAdverseEvent>().eq(GhAdverseEvent::getIsDeleted, 0));
         result.put("adverseEventCount", adverseEventCount);
 
-        // ==================== 4. 医生用户数（role_code=doctor 的未删除账号） ====================
-        Long doctorUserCount = userMapper.selectCount(
-                new LambdaQueryWrapper<User>().eq(User::getRoleCode, "doctor"));
-        result.put("doctorUserCount", doctorUserCount);
+        // ==================== 4. 医生数（与下方「参与医院」各院医生数之和口径一致） ====================
+        long doctorCount = getHospitalStats().stream()
+                .mapToLong(row -> ((Number) row.get("doctorCount")).longValue())
+                .sum();
+        result.put("doctorUserCount", doctorCount);
 
         // ==================== 5. 疾病分布 ====================
         result.put("diseaseDistribution", getDiseaseDistribution());

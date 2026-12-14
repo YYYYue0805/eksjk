@@ -143,6 +143,9 @@ public class PatientServiceImpl implements PatientService {
             wrapper.le(Patient::getCTime, queryDTO.getEndTime());
         }
 
+        // 身高/年龄范围过滤
+        applyRangeFilters(wrapper, queryDTO);
+
         // 数据范围过滤
         applyDataScope(wrapper);
 
@@ -487,6 +490,30 @@ public class PatientServiceImpl implements PatientService {
     }
 
     // ==================== 私有方法 ====================
+
+    /**
+     * 身高、年龄范围过滤（列表与导出共用）
+     * <p>height 为数值文本，用 CAST 做数值比较；age 为展示用中文年龄（如“5岁”“11岁4月”），
+     * 取“岁”前数字按整岁比较，与列表显示保持一致。空值在启用筛选时排除。</p>
+     */
+    private void applyRangeFilters(LambdaQueryWrapper<Patient> wrapper, PatientQueryDTO queryDTO) {
+        if (queryDTO.getMinHeight() != null) {
+            wrapper.apply("height IS NOT NULL AND height <> '' AND CAST(height AS DECIMAL(10,2)) >= {0}",
+                    queryDTO.getMinHeight());
+        }
+        if (queryDTO.getMaxHeight() != null) {
+            wrapper.apply("height IS NOT NULL AND height <> '' AND CAST(height AS DECIMAL(10,2)) <= {0}",
+                    queryDTO.getMaxHeight());
+        }
+        if (queryDTO.getMinAge() != null) {
+            wrapper.apply("age LIKE '%岁%' AND CAST(SUBSTRING_INDEX(age, '岁', 1) AS UNSIGNED) >= {0}",
+                    queryDTO.getMinAge());
+        }
+        if (queryDTO.getMaxAge() != null) {
+            wrapper.apply("age LIKE '%岁%' AND CAST(SUBSTRING_INDEX(age, '岁', 1) AS UNSIGNED) <= {0}",
+                    queryDTO.getMaxAge());
+        }
+    }
 
     /**
      * 应用数据范围过滤

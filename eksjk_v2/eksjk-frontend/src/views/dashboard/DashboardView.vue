@@ -154,6 +154,43 @@
         <template #empty><el-empty description="暂无数据" :image-size="48" /></template>
       </el-table>
     </el-drawer>
+
+    <!-- 不良反应上报明细抽屉 -->
+    <el-drawer v-model="adverseDrawerVisible" title="不良反应上报明细" size="860px">
+      <el-table
+        :data="adverseList"
+        v-loading="adverseLoading"
+        size="small"
+        stripe
+        :row-class-name="() => 'dashboard__clickable-row'"
+        @row-click="openAdversePatient"
+      >
+        <el-table-column prop="createTime" label="上报时间" width="170">
+          <template #default="{ row }">{{ formatDateTime(row.createTime) }}</template>
+        </el-table-column>
+        <el-table-column prop="patientName" label="患者" width="100" show-overflow-tooltip />
+        <el-table-column prop="hospitalName" label="医院" min-width="140" show-overflow-tooltip />
+        <el-table-column prop="doctorName" label="录入医生" width="100" show-overflow-tooltip />
+        <el-table-column prop="occurrenceDate" label="发生时间" width="110" />
+        <el-table-column prop="severity" label="严重程度" width="100">
+          <template #default="{ row }">
+            <el-tag v-if="row.severity" :type="severityTagType(row.severity)" size="small">{{ row.severity }}</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="symptoms" label="症状" min-width="160" show-overflow-tooltip />
+        <template #empty><el-empty description="暂无数据" :image-size="48" /></template>
+      </el-table>
+      <div class="dashboard__adverse-pagination">
+        <el-pagination
+          background
+          layout="total, prev, pager, next"
+          :total="adverseTotal"
+          :page-size="adversePageSize"
+          :current-page="adversePage"
+          @current-change="handleAdversePageChange"
+        />
+      </div>
+    </el-drawer>
   </div>
 </template>
 
@@ -162,6 +199,8 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import PageHeader from '@/components/PageHeader.vue'
 import { getDashboardSummary, getHospitalStats, getHospitalDetail, getDiseaseHospitals } from '@/api/dashboard'
+import { getAdverseEventPage } from '@/api/gh-adverse-event'
+import { getDiseaseTypeByCode } from '@/api/patient'
 
 const router = useRouter()
 
@@ -189,7 +228,7 @@ const statCards = ref([
     icon: 'Warning',
     color: '#e6a23c',
     bgColor: '#fdf6ec',
-    onClick: null
+    onClick: () => openAdverseEvents()
   },
   {
     title: '医生用户',
@@ -272,6 +311,57 @@ async function openDiseaseDetail(item) {
   } finally {
     diseaseLoading.value = false
   }
+}
+
+// 不良反应上报明细（全局下钻）
+const adverseDrawerVisible = ref(false)
+const adverseList = ref([])
+const adverseLoading = ref(false)
+const adverseTotal = ref(0)
+const adversePage = ref(1)
+const adversePageSize = 20
+
+function openAdverseEvents() {
+  adverseDrawerVisible.value = true
+  if (!adverseList.value.length) {
+    loadAdverseEvents()
+  }
+}
+
+async function loadAdverseEvents() {
+  adverseLoading.value = true
+  try {
+    const res = await getAdverseEventPage({ pageNum: adversePage.value, pageSize: adversePageSize })
+    if (res.code === 200) {
+      adverseList.value = res.data?.records || []
+      adverseTotal.value = res.data?.total || 0
+    }
+  } catch (error) {
+    console.error('获取不良反应明细失败:', error)
+  } finally {
+    adverseLoading.value = false
+  }
+}
+
+function handleAdversePageChange(page) {
+  adversePage.value = page
+  loadAdverseEvents()
+}
+
+function openAdversePatient(row) {
+  if (!row.patientId) return
+  adverseDrawerVisible.value = false
+  router.push(`/case/${getDiseaseTypeByCode(row.disClass)}/${row.patientId}`)
+}
+
+function severityTagType(severity) {
+  const map = { '轻度': 'info', '中度': 'warning', '重度': 'danger', '危及生命': 'danger', '致残': 'danger', '住院': 'warning' }
+  return map[severity] || 'info'
+}
+
+function formatDateTime(value) {
+  if (!value) return '-'
+  return String(value).replace('T', ' ').slice(0, 19)
 }
 
 onMounted(async () => {
@@ -512,5 +602,13 @@ onMounted(async () => {
 }
 .dashboard__disease-item {
   cursor: pointer;
+}
+:deep(.dashboard__clickable-row) {
+  cursor: pointer;
+}
+.dashboard__adverse-pagination {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
 }
 </style>

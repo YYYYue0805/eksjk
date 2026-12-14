@@ -118,6 +118,18 @@
                 </el-form-item>
               </el-col>
             </el-row>
+            <el-row :gutter="12">
+              <el-col :span="12">
+                <el-form-item label="基因名称">
+                  <el-input v-model="customForm.geneName" placeholder="如 FGFR3（仅匹配基因检测阳性病例）" clearable />
+                </el-form-item>
+              </el-col>
+              <el-col :span="6">
+                <el-form-item label="身高<P3">
+                  <el-switch v-model="customForm.belowP3" active-text="仅显示低于同龄P3" />
+                </el-form-item>
+              </el-col>
+            </el-row>
             <div class="statistics__form-actions">
               <el-button type="primary" :loading="customLoading" @click="doCustomSearch">检索</el-button>
               <el-button @click="resetCustom">重置</el-button>
@@ -135,6 +147,18 @@
             <el-table-column prop="hospitalName" label="医院" min-width="140" />
             <el-table-column label="达到终身高" width="100" align="center">
               <template #default="{ row }">{{ row.finalHeight ? '是' : '否' }}</template>
+            </el-table-column>
+            <el-table-column label="基因名称" min-width="140" show-overflow-tooltip>
+              <template #default="{ row }">
+                {{ row.geneNames && row.geneNames.length ? row.geneNames.join('、') : '—' }}
+              </template>
+            </el-table-column>
+            <el-table-column label="身高<P3" width="90" align="center">
+              <template #default="{ row }">
+                <el-tag v-if="row.belowP3 === true" type="danger" size="small">是</el-tag>
+                <span v-else-if="row.belowP3 === false">否</span>
+                <span v-else>—</span>
+              </template>
             </el-table-column>
             <el-table-column prop="createTime" label="创建时间" min-width="150" />
             <template #empty><el-empty description="输入条件后点击检索" :image-size="60" /></template>
@@ -225,7 +249,9 @@ const emptyCustomForm = () => ({
   maxHeight: '',
   minBoneAge: '',
   maxBoneAge: '',
-  finalHeight: null
+  finalHeight: null,
+  geneName: '',
+  belowP3: false
 })
 const customForm = ref(emptyCustomForm())
 
@@ -244,7 +270,9 @@ async function doCustomSearch() {
       maxHeight: f.maxHeight || undefined,
       minBoneAge: f.minBoneAge || undefined,
       maxBoneAge: f.maxBoneAge || undefined,
-      finalHeight: f.finalHeight === null || f.finalHeight === '' ? undefined : f.finalHeight
+      finalHeight: f.finalHeight === null || f.finalHeight === '' ? undefined : f.finalHeight,
+      geneName: f.geneName || undefined,
+      belowP3: f.belowP3 ? true : undefined
     }
     const res = await customSearch(payload)
     customTotal.value = res.data?.total ?? 0

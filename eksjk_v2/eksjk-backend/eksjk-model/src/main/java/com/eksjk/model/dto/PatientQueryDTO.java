@@ -33,6 +33,18 @@ public class PatientQueryDTO {
     /** 上传时间范围 - 结束 */
     private LocalDateTime endTime;
 
+    /** 身高范围 - 最小(cm) */
+    private Double minHeight;
+
+    /** 身高范围 - 最大(cm) */
+    private Double maxHeight;
+
+    /** 年龄范围 - 最小(整岁) */
+    private Integer minAge;
+
+    /** 年龄范围 - 最大(整岁) */
+    private Integer maxAge;
+
     /** 审核状态过滤 */
     private String auditStatus;
 

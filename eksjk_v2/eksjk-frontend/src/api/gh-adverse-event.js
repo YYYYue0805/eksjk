@@ -15,6 +15,18 @@ export function getAdverseEventList(patientId) {
 }
 
 /**
+ * 全局不良事件分页列表（工作台下钻，附带患者/医院/医生摘要）
+ * @param {Object} params - { pageNum, pageSize }
+ */
+export function getAdverseEventPage(params) {
+  return request({
+    url: '/api/gh-adverse-events',
+    method: 'get',
+    params
+  })
+}
+
+/**
  * 获取不良事件详情
  * @param {string} id - 不良事件ID
  */

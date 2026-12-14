@@ -4,12 +4,17 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.eksjk.mapper.PatientMapper;
 import com.eksjk.model.entity.Patient;
 import com.eksjk.service.StatisticsService;
+import com.eksjk.service.statistics.HeightReference;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -43,6 +48,7 @@ public class StatisticsServiceImpl implements StatisticsService {
     private static final DateTimeFormatter MONTH_FMT = DateTimeFormatter.ofPattern("yyyy-MM");
 
     private final PatientMapper patientMapper;
+    private final ObjectMapper objectMapper;
 
     @Override
     public Map<String, Object> hospitalMonthly(String startDate, String endDate) {
@@ -140,11 +146,20 @@ public class StatisticsServiceImpl implements StatisticsService {
         Double maxBone = dbl(criteria.get("maxBoneAge"));
         Boolean finalHeight = bool(criteria.get("finalHeight"));
 
+        // 基因突变检测基因名称（模糊包含，忽略大小写；仅针对基因检测阳性病例）
+        String geneName = str(criteria.get("geneName"));
+        boolean needGene = !isBlank(geneName);
+        String geneLower = needGene ? geneName.trim().toLowerCase() : null;
+        // 仅看身高低于同性别同月龄 P3 / -2SD
+        Boolean belowP3 = bool(criteria.get("belowP3"));
+
         List<Patient> filtered = patients.stream()
                 .filter(p -> inRange(num(p.getAgeY()), minAge, maxAge))
                 .filter(p -> inRange(num(p.getHeight()), minHeight, maxHeight))
                 .filter(p -> inRange(num(p.getRboneAge()), minBone, maxBone))
                 .filter(p -> finalHeight == null || finalHeight.equals(isFinalHeight(p)))
+                .filter(p -> !needGene || hasPositiveGene(p, geneLower))
+                .filter(p -> !Boolean.TRUE.equals(belowP3) || Boolean.TRUE.equals(isBelowThreshold(p)))
                 .collect(Collectors.toList());
 
         long total = filtered.size();
@@ -159,6 +174,8 @@ public class StatisticsServiceImpl implements StatisticsService {
             m.put("diseaseName", DISEASE_NAME_MAP.getOrDefault(p.getDisClass(), p.getDisClass()));
             m.put("createTime", p.getCTime());
             m.put("finalHeight", isFinalHeight(p));
+            m.put("geneNames", extractGeneNames(p));
+            m.put("belowP3", isBelowThreshold(p));
             return m;
         }).collect(Collectors.toList());
 
@@ -208,6 +225,95 @@ public class StatisticsServiceImpl implements StatisticsService {
         }
         String t = v.trim();
         return "1".equals(t) || "是".equals(t) || "true".equalsIgnoreCase(t);
+    }
+
+    /**
+     * 是否基因检测阳性，且基因突变检测表中的基因名称模糊包含关键字（忽略大小写）
+     */
+    private boolean hasPositiveGene(Patient p, String geneLower) {
+        if (!isPositive(p)) {
+            return false;
+        }
+        for (String name : extractGeneNames(p)) {
+            if (name.toLowerCase().contains(geneLower)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** 基因检测结果是否为阳性 */
+    private boolean isPositive(Patient p) {
+        String r = p.getGeneTestResult();
+        return r != null && r.contains("阳性");
+    }
+
+    /**
+     * 解析 genData（基因突变检测 JSON），返回所有非空基因名称。
+     * 兼容两种存储格式：纯数组 [{geneName,..}] 与 {rows:[..],customColumns:[..]}
+     */
+    private List<String> extractGeneNames(Patient p) {
+        String raw = p.getGenData();
+        if (isBlank(raw)) {
+            return List.of();
+        }
+        try {
+            JsonNode root = objectMapper.readTree(raw);
+            JsonNode rows = root.isArray() ? root : root.get("rows");
+            if (rows == null || !rows.isArray()) {
+                return List.of();
+            }
+            List<String> names = new ArrayList<>();
+            for (JsonNode row : rows) {
+                if (row.hasNonNull("geneName")) {
+                    String name = row.get("geneName").asText().trim();
+                    if (!name.isEmpty()) {
+                        names.add(name);
+                    }
+                }
+            }
+            return names;
+        } catch (Exception e) {
+            log.debug("解析 genData 失败: patientId={}", p.getId(), e);
+            return List.of();
+        }
+    }
+
+    /**
+     * 基线身高是否低于同性别、同月龄阈值（7 岁以下 P3，7 岁及以上 -2SD）。
+     * 生日/初诊时间/性别/身高缺失或超出参考范围时无法判定，返回 null。
+     */
+    private Boolean isBelowThreshold(Patient p) {
+        Integer months = baselineMonths(p);
+        if (months == null) {
+            return null;
+        }
+        Double threshold = HeightReference.threshold(p.getSex(), months);
+        if (threshold == null) {
+            return null;
+        }
+        Double height = num(p.getHeight());
+        if (height == null) {
+            return null;
+        }
+        return height < threshold;
+    }
+
+    /** 初诊时的精确整月龄（生日 → 初诊时间，缺失回退创建时间），无法计算返回 null */
+    private Integer baselineMonths(Patient p) {
+        LocalDateTime birth = p.getBirthTime();
+        if (birth == null) {
+            return null;
+        }
+        LocalDateTime ref = p.getFirVisTime() != null ? p.getFirVisTime() : p.getCTime();
+        if (ref == null) {
+            return null;
+        }
+        long months = ChronoUnit.MONTHS.between(birth, ref);
+        if (months < 0 || months > Integer.MAX_VALUE) {
+            return null;
+        }
+        return (int) months;
     }
 
     private String str(Object o) {

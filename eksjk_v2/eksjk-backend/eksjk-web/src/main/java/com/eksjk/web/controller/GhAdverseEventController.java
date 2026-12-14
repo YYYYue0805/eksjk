@@ -1,9 +1,11 @@
 package com.eksjk.web.controller;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
+import com.eksjk.common.result.PageResult;
 import com.eksjk.common.result.R;
 import com.eksjk.common.util.HashidsUtil;
 import com.eksjk.model.dto.GhAdverseEventDTO;
+import com.eksjk.model.vo.GhAdverseEventSummaryVO;
 import com.eksjk.model.vo.GhAdverseEventVO;
 import com.eksjk.service.GhAdverseEventService;
 import lombok.RequiredArgsConstructor;
@@ -23,6 +25,16 @@ import java.util.List;
 public class GhAdverseEventController {
 
     private final GhAdverseEventService ghAdverseEventService;
+
+    /**
+     * 全局不良事件分页列表（工作台「不良反应上报次数」下钻）
+     */
+    @GetMapping
+    public R<PageResult<GhAdverseEventSummaryVO>> page(
+            @RequestParam(defaultValue = "1") long pageNum,
+            @RequestParam(defaultValue = "20") long pageSize) {
+        return R.ok(ghAdverseEventService.pageAll(pageNum, pageSize));
+    }
 
     /**
      * 获取某患者的不良事件列表
