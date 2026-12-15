@@ -968,7 +968,10 @@ const treatmentPlanData = reactive({
   PEGrhCustomizationPrompt: '', rhCustomizationPromptKG: '',
   PEGrhCustomizationPromptKG: '',
   laghOtherMedicine: '', laghOther: '',
-  rhghOtherMedicine: '', rhghOther: ''
+  rhghOtherMedicine: '', rhghOther: '',
+  rhghCustomDrug: '',
+  gnrhaCustomDrug: '', gnrhaCustomDose: '', gnrhaCycleDays: '', gnrhaCycleTimes: '',
+  aiDrug: '', aiCustomDrug: '', aiDose: '', aiDoseCustom: '', aiFreq: '', aiFreqCustom: ''
 })
 
 function createFamilyMember(relationship, sex) {

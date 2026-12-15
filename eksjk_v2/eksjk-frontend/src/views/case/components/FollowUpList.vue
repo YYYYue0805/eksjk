@@ -157,6 +157,12 @@ import { ref, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
 import { getFollowUpList, getFollowUpDetail, deleteFollowUp } from '@/api/followup'
 import LabPanelDetailDialog from '@/views/case/components/LabPanelDetailDialog.vue'
+import {
+  laghDrugLabels,
+  rhghDrugLabels,
+  gnrhaDrugLabels,
+  aiDrugLabels
+} from '@/views/case/components/treatment/options.js'
 import * as echarts from 'echarts'
 
 const props = defineProps({
@@ -325,16 +331,52 @@ const planLabels = {
   '11': '停止芳香化酶抑制剂', '12': '停止芳香化酶联合生长激素治疗'
 }
 
-const laghDrugLabels = {
-  '11': '金赛增', '12': '益佩生', '13': '维臻高', '14': '诺泽优'
-}
-
-const rhghDrugLabels = {
-  '21': '赛增粉剂', '22': '赛增水剂', '23': '诺泽粉剂', '24': '诺泽水剂',
-  '25': '安苏萌粉剂', '26': '安苏萌水剂', '27': '海之元粉剂', '28': '海之元水剂', '29': '珍怡粉剂'
-}
-
 const rhGHTypeLabels = { '1': 'LAGH', '2': 'rhGH' }
+
+// 生长激素药品文案（含自定义药品）
+function formatGhDrug(type, drug, customDrug) {
+  if (!drug) return ''
+  if (drug === 'custom') return customDrug || '自定义药品'
+  if (type === '1') return laghDrugLabels[drug] || ''
+  if (type === '2') return rhghDrugLabels[drug] || ''
+  return ''
+}
+
+// GnRHa 药品文案（预设组合选项或自定义）
+function formatGnrha(obj) {
+  if (!obj.rhGH) return ''
+  if (obj.rhGH === 'custom') {
+    const parts = [obj.gnrhaCustomDrug || '自定义药品']
+    if (obj.gnrhaCustomDose) parts.push(obj.gnrhaCustomDose + ' mg')
+    if (obj.gnrhaCycleDays || obj.gnrhaCycleTimes) {
+      parts.push(`每${obj.gnrhaCycleDays || '?'}天${obj.gnrhaCycleTimes || '?'}次`)
+    }
+    return parts.join(' ')
+  }
+  return gnrhaDrugLabels[obj.rhGH] || ''
+}
+
+// 芳香化酶抑制剂文案（兼容旧数据 rhGH '1'-'4'）
+function formatAi(obj) {
+  const oldDoseMap = { '1': '0.5', '2': '1', '3': '1.5', '4': '2' }
+  if (!obj.aiDrug && oldDoseMap[obj.rhGH]) {
+    return `阿那曲唑 一次${oldDoseMap[obj.rhGH]}片`
+  }
+  const parts = []
+  if (obj.aiDrug === 'custom') parts.push(obj.aiCustomDrug || '自定义药品')
+  else if (obj.aiDrug) parts.push(aiDrugLabels[obj.aiDrug] || obj.aiDrug)
+  if (obj.aiDose === 'custom') {
+    if (obj.aiDoseCustom) parts.push(`一次${obj.aiDoseCustom}片`)
+  } else if (obj.aiDose) {
+    parts.push(`一次${obj.aiDose}片`)
+  }
+  if (obj.aiFreq === 'custom') {
+    if (obj.aiFreqCustom) parts.push(obj.aiFreqCustom)
+  } else if (obj.aiFreq) {
+    parts.push(obj.aiFreq)
+  }
+  return parts.join(' ')
+}
 
 function formatTreatment(diaTreaPlan) {
   if (!diaTreaPlan || diaTreaPlan === '无') return ''
@@ -345,12 +387,32 @@ function formatTreatment(diaTreaPlan) {
     if (plan.diaPlan === '2') {
       if (plan.rhGHType) parts.push(rhGHTypeLabels[plan.rhGHType] || '')
       if (plan.rhGH && plan.rhGHType === '1') {
-        parts.push(laghDrugLabels[plan.rhGH] || '')
+        parts.push(formatGhDrug('1', plan.rhGH, plan.rhghCustomDrug))
         if (plan.PEGrhGHdose) parts.push(plan.PEGrhGHdose + ' mg/w')
       } else if (plan.rhGH && plan.rhGHType === '2') {
-        parts.push(rhghDrugLabels[plan.rhGH] || '')
+        parts.push(formatGhDrug('2', plan.rhGH, plan.rhghCustomDrug))
         if (plan.rhGHdose) parts.push(plan.rhGHdose + ' IU/d')
       }
+    }
+    if (plan.diaPlan === '7') {
+      const s = formatGnrha(plan)
+      if (s) parts.push(s)
+    }
+    if (plan.diaPlan === '8') {
+      const s = formatAi(plan)
+      if (s) parts.push(s)
+    }
+    if ((plan.diaPlan === '3' || plan.diaPlan === '10') && Array.isArray(plan.planData)) {
+      plan.planData.forEach(row => {
+        const rowParts = []
+        const base = plan.diaPlan === '3' ? formatGnrha(row) : formatAi(row)
+        if (base) rowParts.push(base)
+        const ghDrug = formatGhDrug(row.rhUnitedType, row.rhUnitedCustomization, row.rhghCustomDrug)
+        if (ghDrug) rowParts.push(ghDrug)
+        if (row.rhUnitedType === '1' && row.PEGrhGHdose) rowParts.push(row.PEGrhGHdose + ' mg/w')
+        if (row.rhUnitedType === '2' && row.rhGHdose) rowParts.push(row.rhGHdose + ' IU/d')
+        if (rowParts.length) parts.push(rowParts.join(' + '))
+      })
     }
     if (plan.otherMedicine) parts.push('其他用药: ' + plan.otherMedicine)
     return parts.join('；')

@@ -930,7 +930,18 @@ const treatmentPlanData = reactive({
   laghOtherMedicine: '',
   laghOther: '',
   rhghOtherMedicine: '',
-  rhghOther: ''
+  rhghOther: '',
+  rhghCustomDrug: '',
+  gnrhaCustomDrug: '',
+  gnrhaCustomDose: '',
+  gnrhaCycleDays: '',
+  gnrhaCycleTimes: '',
+  aiDrug: '',
+  aiCustomDrug: '',
+  aiDose: '',
+  aiDoseCustom: '',
+  aiFreq: '',
+  aiFreqCustom: ''
 })
 
 watch(treatmentPlanData, (val) => {
@@ -1095,7 +1106,9 @@ function handleClose() {
     planData: [], otherMedicine: '',
     rhCustomizationDiaPlan: '', rhCustomizationPrompt: '',
     PEGrhCustomizationPrompt: '', rhCustomizationPromptKG: '', PEGrhCustomizationPromptKG: '',
-    laghOtherMedicine: '', laghOther: '', rhghOtherMedicine: '', rhghOther: ''
+    laghOtherMedicine: '', laghOther: '', rhghOtherMedicine: '', rhghOther: '',
+    rhghCustomDrug: '', gnrhaCustomDrug: '', gnrhaCustomDose: '', gnrhaCycleDays: '', gnrhaCycleTimes: '',
+    aiDrug: '', aiCustomDrug: '', aiDose: '', aiDoseCustom: '', aiFreq: '', aiFreqCustom: ''
   })
 }
 </script>

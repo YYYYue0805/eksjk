@@ -27,9 +27,13 @@
         </el-col>
         <el-col v-if="localData.rhGHType" :span="10">
           <el-form-item label="药品">
-            <el-select v-model="localData.rhGH" :disabled="disabled" style="width:100%">
-              <el-option v-for="opt in currentDrugOptions" :key="opt.value" :label="opt.label" :value="opt.value" />
-            </el-select>
+            <DrugSelectWithCustom
+              v-model="localData.rhGH"
+              v-model:custom-text="localData.rhghCustomDrug"
+              :options="currentDrugOptions"
+              :disabled="disabled"
+              placeholder="请输入自定义药品名称"
+            />
           </el-form-item>
         </el-col>
       </el-row>
@@ -89,9 +93,7 @@
       <el-row :gutter="20">
         <el-col :span="14">
           <el-form-item label="GnRHa药品">
-            <el-select v-model="localData.rhGH" :disabled="disabled" style="width:100%" filterable>
-              <el-option v-for="opt in gnrhaDrugOptions" :key="opt.value" :label="opt.label" :value="opt.value" />
-            </el-select>
+            <GnrhaField :model="localData" :disabled="disabled" />
           </el-form-item>
         </el-col>
       </el-row>
@@ -141,10 +143,36 @@
       <el-divider content-position="left">芳香化酶抑制剂详情</el-divider>
       <el-row :gutter="20">
         <el-col :span="8">
-          <el-form-item label="阿那曲唑">
-            <el-select v-model="localData.rhGH" :disabled="disabled" style="width:100%">
-              <el-option v-for="opt in anastrozoleOptions" :key="opt.value" :label="opt.label" :value="opt.value" />
-            </el-select>
+          <el-form-item label="药品">
+            <DrugSelectWithCustom
+              v-model="localData.aiDrug"
+              v-model:custom-text="localData.aiCustomDrug"
+              :options="aiDrugOptions"
+              :disabled="disabled"
+              placeholder="请输入自定义药品名称"
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="8">
+          <el-form-item label="剂量">
+            <DrugSelectWithCustom
+              v-model="localData.aiDose"
+              v-model:custom-text="localData.aiDoseCustom"
+              :options="aiDoseOptions"
+              :disabled="disabled"
+              placeholder="一次 __ 片"
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="8">
+          <el-form-item label="用药次数">
+            <DrugSelectWithCustom
+              v-model="localData.aiFreq"
+              v-model:custom-text="localData.aiFreqCustom"
+              :options="aiFreqOptions"
+              :disabled="disabled"
+              placeholder="如 QOD"
+            />
           </el-form-item>
         </el-col>
       </el-row>
@@ -156,11 +184,47 @@
         {{ localData.diaPlan === '3' ? 'GnRHa联合生长激素方案' : '芳香化酶联合生长激素方案' }}
       </el-divider>
       <el-table :data="localData.planData" border stripe size="small" style="width:100%">
-        <el-table-column :label="localData.diaPlan === '3' ? 'GnRHa药品' : '阿那曲唑'" min-width="180">
+        <!-- GnRHa联合方案：GnRHa 药品列 -->
+        <el-table-column v-if="localData.diaPlan === '3'" label="GnRHa药品" min-width="320">
           <template #default="{ row }">
-            <el-select v-model="row.rhGH" size="small" :disabled="disabled" style="width:100%" filterable>
-              <el-option v-for="opt in (localData.diaPlan === '3' ? gnrhaDrugOptions : anastrozoleOptions)" :key="opt.value" :label="opt.label" :value="opt.value" />
-            </el-select>
+            <GnrhaField :model="row" :disabled="disabled" size="small" />
+          </template>
+        </el-table-column>
+        <!-- 芳香化酶联合方案：药品/剂量/次数分列 -->
+        <el-table-column v-if="localData.diaPlan === '10'" label="芳香化酶药品" min-width="170">
+          <template #default="{ row }">
+            <DrugSelectWithCustom
+              v-model="row.aiDrug"
+              v-model:custom-text="row.aiCustomDrug"
+              :options="aiDrugOptions"
+              :disabled="disabled"
+              size="small"
+              placeholder="自定义药品"
+            />
+          </template>
+        </el-table-column>
+        <el-table-column v-if="localData.diaPlan === '10'" label="剂量" min-width="170">
+          <template #default="{ row }">
+            <DrugSelectWithCustom
+              v-model="row.aiDose"
+              v-model:custom-text="row.aiDoseCustom"
+              :options="aiDoseOptions"
+              :disabled="disabled"
+              size="small"
+              placeholder="一次 __ 片"
+            />
+          </template>
+        </el-table-column>
+        <el-table-column v-if="localData.diaPlan === '10'" label="用药次数" min-width="170">
+          <template #default="{ row }">
+            <DrugSelectWithCustom
+              v-model="row.aiFreq"
+              v-model:custom-text="row.aiFreqCustom"
+              :options="aiFreqOptions"
+              :disabled="disabled"
+              size="small"
+              placeholder="自定义次数"
+            />
           </template>
         </el-table-column>
         <el-table-column label="生长激素类型" min-width="140">
@@ -170,11 +234,16 @@
             </el-select>
           </template>
         </el-table-column>
-        <el-table-column label="药品" min-width="150">
+        <el-table-column label="药品" min-width="190">
           <template #default="{ row }">
-            <el-select v-model="row.rhUnitedCustomization" size="small" :disabled="disabled" style="width:100%">
-              <el-option v-for="opt in (row.rhUnitedType === '1' ? laghDrugOptions : row.rhUnitedType === '2' ? rhghDrugOptions : [])" :key="opt.value" :label="opt.label" :value="opt.value" />
-            </el-select>
+            <DrugSelectWithCustom
+              v-model="row.rhUnitedCustomization"
+              v-model:custom-text="row.rhghCustomDrug"
+              :options="row.rhUnitedType === '1' ? laghDrugOptions : row.rhUnitedType === '2' ? rhghDrugOptions : []"
+              :disabled="disabled"
+              size="small"
+              placeholder="自定义药品名称"
+            />
           </template>
         </el-table-column>
         <el-table-column label="用量" min-width="200">
@@ -214,6 +283,15 @@
 <script setup>
 import { reactive, computed, watch } from 'vue'
 import { Plus } from '@element-plus/icons-vue'
+import DrugSelectWithCustom from './treatment/DrugSelectWithCustom.vue'
+import GnrhaField from './treatment/GnrhaField.vue'
+import {
+  laghDrugOptions,
+  rhghDrugOptions,
+  aiDrugOptions,
+  aiDoseOptions,
+  aiFreqOptions
+} from './treatment/options.js'
 
 const props = defineProps({
   modelValue: { type: Object, default: () => ({}) },
@@ -244,7 +322,19 @@ const defaultData = {
   laghOtherMedicine: '',
   laghOther: '',
   rhghOtherMedicine: '',
-  rhghOther: ''
+  rhghOther: '',
+  // 自定义药品/剂量/周期
+  rhghCustomDrug: '',
+  gnrhaCustomDrug: '',
+  gnrhaCustomDose: '',
+  gnrhaCycleDays: '',
+  gnrhaCycleTimes: '',
+  aiDrug: '',
+  aiCustomDrug: '',
+  aiDose: '',
+  aiDoseCustom: '',
+  aiFreq: '',
+  aiFreqCustom: ''
 }
 
 const localData = reactive({ ...defaultData })
@@ -256,8 +346,19 @@ const OLD_TO_NEW = {
   '5': { rhGHType: '1', rhGH: '14' }    // 帕西 → 诺泽优
 }
 
+// 芳香化酶旧编码（阿那曲唑）→ 新药品/剂量字段
+const AI_OLD_DOSE_MAP = { '1': '0.5', '2': '1', '3': '1.5', '4': '2' }
+
+function migrateAiFields(obj) {
+  if (!obj.aiDrug && AI_OLD_DOSE_MAP[obj.rhGH]) {
+    obj.aiDrug = 'anastrozole'
+    obj.aiDose = AI_OLD_DOSE_MAP[obj.rhGH]
+  }
+}
+
+// 兼容历史 JSON 数据（幂等，可重复执行）
 function migratePlanData(data) {
-  if (!data || data._migrated) return
+  if (!data) return
   if (data.diaPlan === '2' && !data.rhGHType && data.rhGH) {
     if (OLD_TO_NEW[data.rhGH]) {
       const m = OLD_TO_NEW[data.rhGH]
@@ -282,7 +383,12 @@ function migratePlanData(data) {
       }
     })
   }
-  data._migrated = true
+  if (data.diaPlan === '8') {
+    migrateAiFields(data)
+  }
+  if (data.diaPlan === '10' && Array.isArray(data.planData)) {
+    data.planData.forEach(row => migrateAiFields(row))
+  }
 }
 
 watch(() => props.modelValue, (val) => {
@@ -325,50 +431,6 @@ const rhGHTypeOptions = [
   { value: '2', label: 'rhGH（重组人生长激素）' }
 ]
 
-// LAGH 药品选项（二级）
-const laghDrugOptions = [
-  { value: '11', label: '金赛增（金培生长激素注射液）' },
-  { value: '12', label: '益佩生（怡培生长激素注射液）' },
-  { value: '13', label: '维臻高（隆培生长激素注射液）' },
-  { value: '14', label: '诺泽优（帕西生长激素注射液）' }
-]
-
-// rhGH 药品选项（二级）
-const rhghDrugOptions = [
-  { value: '21', label: '赛增粉剂' },
-  { value: '22', label: '赛增水剂' },
-  { value: '23', label: '诺泽粉剂' },
-  { value: '24', label: '诺泽水剂' },
-  { value: '25', label: '安苏萌粉剂' },
-  { value: '26', label: '安苏萌水剂' },
-  { value: '27', label: '海之元粉剂' },
-  { value: '28', label: '海之元水剂' },
-  { value: '29', label: '珍怡粉剂' }
-]
-
-// GnRHa 详细药品选项（V1）
-const gnrhaDrugOptions = [
-  { value: '1', label: '达菲林针3.75mg，每28天1次' },
-  { value: '7', label: '达菲林针3.75mg，每14天1次' },
-  { value: '8', label: '达菲林针3.75mg，每21天1次' },
-  { value: '9', label: '达菲林针3.75mg，每35天1次' },
-  { value: '10', label: '达菲林针15mg，每84天1次' },
-  { value: '11', label: '达必佳针3.75mg，每21天1次' },
-  { value: '2', label: '达必佳针3.75mg，每28天1次' },
-  { value: '3', label: '抑那通针3.75mg，每28天1次' },
-  { value: '4', label: '抑那通针11.25mg，每12周1次' },
-  { value: '5', label: '伯恩若康针3.75mg，每28天1次' },
-  { value: '6', label: '贝依针3.75mg，每28天1次' }
-]
-
-// 阿那曲唑选项
-const anastrozoleOptions = [
-  { value: '1', label: '阿那曲唑0.5/片' },
-  { value: '2', label: '阿那曲唑1/片' },
-  { value: '3', label: '阿那曲唑1.5/片' },
-  { value: '4', label: '阿那曲唑2/片' }
-]
-
 // LAGH / rhGH 类型判断
 const isLagHType = computed(() => localData.rhGHType === '1')
 const isRhGHType = computed(() => localData.rhGHType === '2')
@@ -380,13 +442,15 @@ const currentDrugOptions = computed(() => {
   return []
 })
 
-// 类型切换时清空药品选择
+// 类型切换时清空药品选择及自定义药品
 function onRhGHTypeChange() {
   localData.rhGH = ''
+  localData.rhghCustomDrug = ''
 }
 
 function onRowUnitedTypeChange(row) {
   row.rhUnitedCustomization = ''
+  row.rhghCustomDrug = ''
 }
 
 // 自动计算：短效 rhGHdose (IU/d) → rhGHdoseKG (IU/kg.d)
@@ -442,13 +506,37 @@ function calcRowLongDose(row) {
   }
 }
 
+// 联合治疗方案行结构（含自定义药品/剂量/周期字段）
+function makeEmptyRow() {
+  return {
+    rhGH: '',
+    rhUnitedType: '',
+    rhUnitedCustomization: '',
+    rhGHdose: '',
+    rhGHdoseKG: '',
+    PEGrhGHdose: '',
+    PEGrhGHdoseKG: '',
+    rhghCustomDrug: '',
+    gnrhaCustomDrug: '',
+    gnrhaCustomDose: '',
+    gnrhaCycleDays: '',
+    gnrhaCycleTimes: '',
+    aiDrug: '',
+    aiCustomDrug: '',
+    aiDose: '',
+    aiDoseCustom: '',
+    aiFreq: '',
+    aiFreqCustom: ''
+  }
+}
+
 // diaPlan 切换时重置 planData
 function onDiaPlanChange() {
-  localData.planData = [{ rhGH: '', rhUnitedType: '', rhUnitedCustomization: '', rhGHdose: '', rhGHdoseKG: '', PEGrhGHdose: '', PEGrhGHdoseKG: '' }]
+  localData.planData = [makeEmptyRow()]
 }
 
 function addRow() {
-  localData.planData.push({ rhGH: '', rhUnitedType: '', rhUnitedCustomization: '', rhGHdose: '', rhGHdoseKG: '', PEGrhGHdose: '', PEGrhGHdoseKG: '' })
+  localData.planData.push(makeEmptyRow())
 }
 
 function removeRow(index) {
