@@ -603,19 +603,8 @@
           <el-divider />
           <div class="tab-section-title">既往史</div>
 
-          <!-- DSD/MAS 患者级既往史 -->
-          <template v-if="['dsd','mas'].includes(diseaseType)">
-            <el-row :gutter="20">
-              <el-col :span="24">
-                <el-form-item label="既往史">
-                  <el-input v-model="formData.pastHis" type="textarea" :rows="3" placeholder="请输入既往史" :disabled="isViewMode" />
-                </el-form-item>
-              </el-col>
-            </el-row>
-          </template>
-
-          <!-- FSS/SGA/SSS 结构化既往史 -->
-          <template v-if="['fss','sga','sss','eltm'].includes(diseaseType)">
+          <!-- 结构化既往史（DSD/FSS/MAS/SGA/SSS/ELTM） -->
+          <template v-if="['dsd','fss','mas','sga','sss','eltm'].includes(diseaseType)">
             <el-row :gutter="20">
               <el-col :span="8">
                 <el-form-item label="运动发育落后">
@@ -1443,7 +1432,7 @@ async function handleSave() {
     if (payload.diagnosisData) { Object.assign(payload, payload.diagnosisData); delete payload.diagnosisData }
     // diseaseData 保持不变（后端已有 Map<String,Object> diseaseData 接收）
     // 诊疗方案序列化到 diseaseData
-    if (['fss','sga','sss','cpp','eltm'].includes(diseaseType.value)) {
+    if (['dsd','fss','mas','sga','sss','cpp','eltm'].includes(diseaseType.value)) {
       payload.diseaseData = { ...(payload.diseaseData || {}), diaTreaPlan: JSON.stringify(treatmentPlanData) }
     }
     // 家族成员序列化为 JSON 字符串

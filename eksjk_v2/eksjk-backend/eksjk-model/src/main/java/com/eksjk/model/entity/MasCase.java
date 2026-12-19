@@ -54,6 +54,48 @@ public class MasCase implements Serializable {
     /** 身高增长速度 cm/年 */
     private String heightRate;
 
+    // ==================== 结构化既往史 ====================
+
+    /** 运动发育落后 1=无 2=有 */
+    private String motDevBack;
+
+    /** 运动发育落后描述 */
+    private String sport;
+
+    /** 语言发育落后 1=无 2=有 */
+    private String lanDevBack;
+
+    /** 语言发育落后描述 */
+    private String language;
+
+    /** 智力发育落后 1=无 2=有 */
+    private String intDevBack;
+
+    /** 智力发育落后描述 */
+    private String intelligence;
+
+    /** 听力异常 1=无 2=有 */
+    private String abnHear;
+
+    /** 听力异常描述 */
+    private String hear;
+
+    /** 反复感染史 1=无 2=有 */
+    private String recInfHis;
+
+    /** 反复感染史描述 */
+    private String infection;
+
+    /** 抽搐史 1=无 2=有 */
+    private String conHis;
+
+    /** 其他既往史 */
+    private String pastOther;
+
+    /** 诊疗方案（JSON） */
+    @TableField("dia_trea_plan")
+    private String diaTreaPlan;
+
     // ==================== 影像学检查 ====================
 
     /** 肾上腺B超 */
