@@ -306,7 +306,10 @@
       "Bash(grep -nE '@\\(Get|Post|Put|Delete|Patch\\)Mapping' __TRACKED_VAR__.java)",
       "Bash(grep -nB12 -A15 'StpUtil.login' eksjk-service/src/main/java/com/eksjk/service/impl/MiniAppServiceImpl.java)",
       "Bash(grep -nB5 -A30 'private DoctorAppLoginVO doLogin' eksjk-service/src/main/java/com/eksjk/service/impl/DoctorAppServiceImpl.java)",
-      "Bash(grep -nA30 'mybatis-plus' eksjk-web/src/main/resources/application.yml)"
+      "Bash(grep -nA30 'mybatis-plus' eksjk-web/src/main/resources/application.yml)",
+      "Bash(wsl *)",
+      "Bash(\"C:\\\\Program Files\\\\Git\\\\usr\\\\bin\\\\unzip\" -l eksjk-web/target/eksjk-web-2.0.0-SNAPSHOT.jar)",
+      "Bash(xargs -n1 basename)"
     ],
     "defaultMode": "auto"
   },
